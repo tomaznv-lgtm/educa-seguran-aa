@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Educa+ Mobile</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eef5f9;
+}
+
+#login{
+  position:fixed;
+  inset:0;
+  background:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:10;
+  padding:20px;
+}
+
+#login input{
+  width:100%;
+  max-width:320px;
+}
+
+#app{
+  display:none;
+  min-height:100vh;
+}
+
+.top{
+  background:linear-gradient(#9ad0ec,#5aa9e6);
+  text-align:center;
+  padding:20px;
+}
+
+.speech{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.bot{
+  width:170px;
+  animation:flutuar 3s infinite ease-in-out;
+}
+
+@keyframes flutuar{
+  50%{transform:translateY(-10px)}
+}
+
+.content{
+  padding:18px;
+  text-align:center;
+}
+
+.card,.video-card{
+  background:white;
+  padding:15px;
+  border-radius:14px;
+  margin:12px 0;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+
+.tela{
+  display:none;
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  max-height:75vh;
+  overflow-y:auto;
+  animation:aparecer .3s ease;
+}
+
+@keyframes aparecer{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+button{
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:10px;
+  background:#e3ecf3;
+  margin:6px 0;
+  font-size:16px;
+}
+
+button:hover{
+  background:#cfe8ff;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid #bbb;
+}
+
+.resultado{
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.video-card img{
+  width:100%;
+  border-radius:12px;
+  margin-top:8px;
+}
+
+#modalVideo{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  z-index:50;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+
+.modal-box{
+  background:white;
+  width:100%;
+  border-radius:16px;
+  padding:12px;
+  text-align:center;
+}
+
+.modal-box iframe{
+  width:100%;
+  height:230px;
+  border:0;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="login">
+  <h2>Entrar ou criar conta</h2>
+  <input id="usuario" placeholder="Nome de usuário">
+  <br>
+  <input id="senha" type="password" placeholder="Senha">
+  <br>
+  <button onclick="login()">Entrar / Criar</button>
+</div>
+
+<div id="app">
+
+  <div class="top">
+    <div class="speech" id="fala">Olá! Estou pronto.</div>
+    <img class="bot" src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+  </div>
+
+  <div class="content">
+
+    <div id="menu">
+      <h2>📚 Educa+ Segurança</h2>
+      <h3 id="boasVindas"></h3>
+
+      <div class="card" onclick="abrirTela('bloquear')">
+        <b>🔒 Bloquear sites</b>
+        <p>Adicione sites perigosos para receber aviso.</p>
+      </div>
+
+      <div class="card" onclick="abrirTela('verificar')">
+        <b>🛡️ Verificar site</b>
+        <p>Analisa o risco do site com porcentagem.</p>
+      </div>
+
+      <div class="card" onclick="abrirTela('golpes')">
+        <b>⚠️ Detectar golpes</b>
+        <p>Digite texto suspeito ou envie imagem.</p>
+      </div>
+
+      <div class="card" onclick="abrirTela('ajuda')">
+        <b>📱 Ajuda para idosos</b>
+        <p>Vídeos simples para aprender com segurança.</p>
+      </div>
+
+      <div class="card" onclick="abrirTela('testar')">
+        <b>🌐 Testar acesso</b>
+        <p>Veja se um site está bloqueado.</p>
+      </div>
+
+      <div class="card" onclick="abrirTela('historico')">
+        <b>📜 Histórico</b>
+        <p>Veja tudo que foi analisado.</p>
+      </div>
+
+      <button onclick="logout()">Sair</button>
+    </div>
+
+    <div id="bloquear" class="tela">
+      <h2>🔒 Bloquear site</h2>
+      <input id="siteBloquear" placeholder="ex: siteperigoso.com">
+      <button onclick="bloquearSite()">Bloquear</button>
+      <button onclick="voltar()">Voltar</button>
+      <p class="resultado" id="resBloquear"></p>
+    </div>
+
+    <div id="verificar" class="tela">
+      <h2>🛡️ Verificar site</h2>
+      <input id="siteVerificar" placeholder="ex: https://google.com">
+      <button onclick="verificarSite()">Analisar</button>
+      <button onclick="voltar()">Voltar</button>
+      <p class="resultado" id="resVerificar"></p>
+    </div>
+
+    <div id="golpes" class="tela">
+      <h2>⚠️ Detectar golpes</h2>
+      <input id="textoGolpe" placeholder="ex: ganhe pix grátis agora">
+      <br><br>
+      <input type="file" id="imagemGolpe" accept="image/*">
+      <button onclick="analisarGolpe()">Analisar</button>
+      <button onclick="voltar()">Voltar</button>
+      <p class="resultado" id="resGolpe"></p>
+    </div>
+
+    <div id="ajuda" class="tela">
+      <h2>📱 Ajuda para idosos</h2>
+
+      <div class="video-card">
+        <b>📲 Celular Samsung no modo fácil</b>
+        <p>Como deixar seu celular Samsung no modo fácil.</p>
+        <img src="https://img.youtube.com/vi/GNHur3jzjb8/hqdefault.jpg">
+        <button onclick="abrirModalVideo(event,'GNHur3jzjb8')">Assistir aqui</button>
+        <button onclick="abrirYoutube(event,'https://youtu.be/GNHur3jzjb8?si=i3MiMgWgH6NsB-DD')">Abrir no YouTube</button>
+      </div>
+
+      <div class="video-card">
+        <b>📥 Baixar aplicativo e logar</b>
+        <p>Como baixar um aplicativo e fazer login.</p>
+        <img src="https://img.youtube.com/vi/scWAzRpI6gE/hqdefault.jpg">
+        <button onclick="abrirModalVideo(event,'scWAzRpI6gE')">Assistir aqui</button>
+        <button onclick="abrirYoutube(event,'https://youtube.com/watch?v=scWAzRpI6gE&feature=shared')">Abrir no YouTube</button>
+      </div>
+
+      <div class="video-card">
+        <b>⚠️ Dicas contra golpes</b>
+        <p>Dicas para não cair em golpe.</p>
+        <img src="https://img.youtube.com/vi/Y849z_1XO-M/hqdefault.jpg">
+        <button onclick="abrirModalVideo(event,'Y849z_1XO-M')">Assistir aqui</button>
+        <button onclick="abrirYoutube(event,'https://youtu.be/Y849z_1XO-M?si=EBDSU_qxqhu-vaNc')">Abrir no YouTube</button>
+      </div>
+
+      <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <div id="testar" class="tela">
+      <h2>🌐 Testar acesso</h2>
+      <input id="siteTestar" placeholder="ex: siteperigoso.com">
+      <button onclick="testarAcesso()">Acessar</button>
+      <button onclick="voltar()">Voltar</button>
+      <p class="resultado" id="resTestar"></p>
+    </div>
+
+    <div id="bloqueado" class="tela">
+      <h2>🚫 Site bloqueado</h2>
+      <p id="siteBloqueadoTexto"></p>
+      <p>Esse site está bloqueado.</p>
+      <button onclick="continuarMesmoAssim()">Continuar mesmo assim</button>
+      <button onclick="voltar()">Voltar</button>
+    </div>
+
+    <div id="historico" class="tela">
+      <h2>📜 Histórico</h2>
+      <div id="listaHistorico"></div>
+      <button onclick="limparHistorico()">Limpar histórico</button>
+      <button onclick="voltar()">Voltar</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="modalVideo">
+  <div class="modal-box">
+    <iframe id="playerVideo" src="" allowfullscreen></iframe>
+    <button onclick="fecharModalVideo()">Fechar vídeo</button>
+  </div>
+</div>
+
+<script>
+let usuario="";
+let siteAtual="";
+let bloqueados=JSON.parse(localStorage.getItem("bloqueadosEduca")||"[]");
+let historico=JSON.parse(localStorage.getItem("historicoEduca")||"[]");
+
+function falar(frase){
+  document.getElementById("fala").innerText=frase;
+}
+
+function login(){
+  const user=document.getElementById("usuario").value.trim();
+  const senha=document.getElementById("senha").value.trim();
+
+  if(!user || !senha){
+    alert("Digite usuário e senha.");
+    return;
+  }
+
+  let contas=JSON.parse(localStorage.getItem("contasEduca")||"{}");
+
+  if(!contas[user]){
+    contas[user]=senha;
+    localStorage.setItem("contasEduca",JSON.stringify(contas));
+  }
+
+  if(contas[user]!==senha){
+    alert("Senha incorreta.");
+    return;
+  }
+
+  localStorage.setItem("usuarioLogadoEduca",user);
+  iniciarSistema(user);
+}
+
+function iniciarSistema(user){
+  usuario=user;
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("boasVindas").innerText="Olá, "+usuario;
+  falar("Bem-vindo, "+usuario+"!");
+}
+
+function logout(){
+  localStorage.removeItem("usuarioLogadoEduca");
+  location.reload();
+}
+
+window.onload=function(){
+  const user=localStorage.getItem("usuarioLogadoEduca");
+  if(user) iniciarSistema(user);
+};
+
+function salvarDados(){
+  localStorage.setItem("bloqueadosEduca",JSON.stringify(bloqueados));
+  localStorage.setItem("historicoEduca",JSON.stringify(historico));
+}
+
+function adicionarHistorico(item){
+  historico.push(new Date().toLocaleString("pt-BR")+" - "+item);
+  salvarDados();
+}
+
+function abrirTela(id){
+  document.getElementById("menu").style.display="none";
+  document.querySelectorAll(".tela").forEach(t=>t.style.display="none");
+  document.getElementById(id).style.display="block";
+
+  if(id==="historico") mostrarHistorico();
+}
+
+function voltar(){
+  fecharModalVideo();
+  document.querySelectorAll(".tela").forEach(t=>t.style.display="none");
+  document.getElementById("menu").style.display="block";
+}
+
+function normalizarSite(site){
+  return site.toLowerCase().replace("https://","").replace("http://","").replace("www.","").trim();
+}
+
+function bloquearSite(){
+  const site=document.getElementById("siteBloquear").value.trim();
+  if(!site) return alert("Digite um site.");
+
+  const siteLimpo=normalizarSite(site);
+
+  if(!bloqueados.includes(siteLimpo)) bloqueados.push(siteLimpo);
+
+  salvarDados();
+  adicionarHistorico("Bloqueou: "+siteLimpo);
+
+  document.getElementById("resBloquear").innerText="✅ "+siteLimpo+" foi bloqueado!";
+  falar("Site bloqueado.");
+}
+
+function verificarSite(){
+  const siteOriginal=document.getElementById("siteVerificar").value.trim();
+  if(!siteOriginal) return alert("Digite um site.");
+
+  const site=siteOriginal.toLowerCase();
+  let risco=0;
+  let motivos=[];
+
+  if(!site.startsWith("https://")){risco+=20;motivos.push("não usa HTTPS")}
+  if(site.length>35){risco+=15;motivos.push("endereço longo")}
+  if(/\d{4,}/.test(site)){risco+=15;motivos.push("muitos números")}
+
+  ["pix","gratis","grátis","ganhe","urgente","clique","promoção","senha"].forEach(p=>{
+    if(site.includes(p)){risco+=12;motivos.push("termo suspeito: "+p)}
+  });
+
+  ["bit.ly","tinyurl","goo.gl"].forEach(e=>{
+    if(site.includes(e)){risco+=25;motivos.push("link encurtado")}
+  });
+
+  ["google.com","youtube.com","gov.br","wikipedia.org"].forEach(ok=>{
+    if(site.includes(ok)){risco-=25;motivos.push("domínio conhecido")}
+  });
+
+  risco=Math.max(0,Math.min(100,risco));
+
+  let status=risco>=60?"🚨 Alto risco":risco>=30?"⚠️ Suspeito":"✅ Baixo risco";
+  let resultado=status+" ("+risco+"%). "+(motivos.length?"Motivos: "+motivos.join(", "):"Nenhum sinal forte.");
+
+  document.getElementById("resVerificar").innerText=resultado;
+  adicionarHistorico("Verificou: "+siteOriginal+" → "+status+" ("+risco+"%)");
+  falar("Análise concluída.");
+}
+
+function analisarGolpe(){
+  const texto=document.getElementById("textoGolpe").value.toLowerCase();
+  const imagem=document.getElementById("imagemGolpe").files[0];
+
+  if(!texto && !imagem) return alert("Digite texto ou envie imagem.");
+
+  let risco=0;
+  let motivos=[];
+
+  ["pix","senha","código","codigo","urgente","ganhe","grátis","gratis","clique","link","premio","prêmio"].forEach(t=>{
+    if(texto.includes(t)){risco+=15;motivos.push("termo suspeito: "+t)}
+  });
+
+  if(imagem){risco+=20;motivos.push("imagem enviada")}
+
+  risco=Math.max(0,Math.min(100,risco));
+
+  let status=risco>=60?"🚨 Provável golpe":risco>=30?"⚠️ Suspeito":"✅ Baixo risco";
+  let resultado=status+" ("+risco+"%). "+(motivos.length?"Motivos: "+motivos.join(", "):"Nenhum sinal forte.");
+
+  document.getElementById("resGolpe").innerText=resultado;
+  adicionarHistorico("Analisou golpe → "+status+" ("+risco+"%)");
+}
+
+function testarAcesso(){
+  const site=document.getElementById("siteTestar").value.trim();
+  if(!site) return alert("Digite um site.");
+
+  const siteLimpo=normalizarSite(site);
+  siteAtual=siteLimpo;
+
+  if(bloqueados.includes(siteLimpo)){
+    document.querySelectorAll(".tela").forEach(t=>t.style.display="none");
+    document.getElementById("bloqueado").style.display="block";
+    document.getElementById("siteBloqueadoTexto").innerText=siteLimpo;
+    adicionarHistorico("Tentou acessar bloqueado: "+siteLimpo);
+  }else{
+    document.getElementById("resTestar").innerText="✅ Acesso permitido: "+siteLimpo;
+    adicionarHistorico("Acesso permitido: "+siteLimpo);
+  }
+}
+
+function continuarMesmoAssim(){
+  adicionarHistorico("Continuou mesmo bloqueado: "+siteAtual);
+  alert("Você continuou mesmo com aviso: "+siteAtual);
+  voltar();
+}
+
+function mostrarHistorico(){
+  const lista=document.getElementById("listaHistorico");
+  if(historico.length===0){
+    lista.innerHTML="<p>Nenhum histórico ainda.</p>";
+    return;
+  }
+  lista.innerHTML=historico.map(i=>"<p>"+i+"</p>").join("");
+}
+
+function limparHistorico(){
+  historico=[];
+  salvarDados();
+  mostrarHistorico();
+}
+
+function abrirModalVideo(event,idVideo){
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("playerVideo").src="https://www.youtube.com/embed/"+idVideo+"?autoplay=1";
+  document.getElementById("modalVideo").style.display="flex";
+}
+
+function fecharModalVideo(){
+  document.getElementById("playerVideo").src="";
+  document.getElementById("modalVideo").style.display="none";
+}
+
+function abrirYoutube(event,link){
+  event.preventDefault();
+  event.stopPropagation();
+  window.open(link,"_blank","noopener,noreferrer");
+}
+</script>
+
+</body>
+</html>
